@@ -929,6 +929,25 @@ readstdin(void)
 }
 
 static void
+reload_colors(void)
+{
+  FILE *f = fopen(colors_dir, "r");
+  if (!f)
+    return;
+
+  char line[128];
+  for (int i = 0; i < 2 && fgets(line, sizeof(line), f); i++) {
+    unsigned int fg, bg;
+    if (sscanf(line, "%x %x", &fg, &bg) != 2)
+      break;
+    colors[i][0] = fg;
+    colors[i][1] = bg;
+  }
+
+  fclose(f);
+}
+
+static void
 run(void)
 {
 	struct pollfd pfds[] = { 
@@ -1052,6 +1071,7 @@ main(int argc, char *argv[])
 		die("pledge");
 #endif
 	setup();
+	reload_colors();
 	run();
 	cleanup();
 

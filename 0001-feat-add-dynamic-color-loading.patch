@@ -1,0 +1,75 @@
+From b54b42bfbd04c1a858599b3ee9f0dfd74e01b5d5 Mon Sep 17 00:00:00 2001
+From: oceanicc <aniruddhgutta@disroot.org>
+Date: Fri, 15 Aug 2025 10:33:13 +0530
+Subject: [PATCH] feat: add dynamic color loading
+
+---
+ README.md    |  1 +
+ config.def.h |  1 +
+ mew.c        | 20 ++++++++++++++++++++
+ 3 files changed, 22 insertions(+)
+
+diff --git a/README.md b/README.md
+index 709410b..c4ac895 100644
+--- a/README.md
++++ b/README.md
+@@ -1,5 +1,6 @@
+ # mew
+ mew is a efficient dynamic menu for Wayland, an effective port of dmenu to Wayland.
++This fork adds support to read colors from an external file (eg: pywal templates).
+ 
+ ## Building
+ In order to build mew, ensure that you have the following dependencies:
+diff --git a/config.def.h b/config.def.h
+index 3cfa4da..340b902 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -4,6 +4,7 @@
+ static int top              = 1;                       /* -b option; if 0, appear at bottom */
+ static const char *fonts[]  = { "monospace:size=10" }; /* -f option overrides fonts[0] */
+ static const char *prompt   = NULL;                    /* -p option; prompt to the left of input field */
++static const char *colors_dir = { "/path/to/colors" }; /* path to color definitions */
+ static uint32_t colors[][2] = {
+ 	/*               fg         bg          */
+ 	[SchemeNorm] = { 0xbbbbbbff, 0x222222ff },
+diff --git a/mew.c b/mew.c
+index 44aaf89..9e12aad 100644
+--- a/mew.c
++++ b/mew.c
+@@ -928,6 +928,25 @@ readstdin(void)
+ 	lines = MIN(lines, i);
+ }
+ 
++static void
++reload_colors(void)
++{
++  FILE *f = fopen(colors_dir, "r");
++  if (!f)
++    return;
++
++  char line[128];
++  for (int i = 0; i < 2 && fgets(line, sizeof(line), f); i++) {
++    unsigned int fg, bg;
++    if (sscanf(line, "%x %x", &fg, &bg) != 2)
++      break;
++    colors[i][0] = fg;
++    colors[i][1] = bg;
++  }
++
++  fclose(f);
++}
++
+ static void
+ run(void)
+ {
+@@ -1052,6 +1071,7 @@ main(int argc, char *argv[])
+ 		die("pledge");
+ #endif
+ 	setup();
++	reload_colors();
+ 	run();
+ 	cleanup();
+ 
+-- 
+2.50.1
+

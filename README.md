@@ -1,5 +1,6 @@
 # mew
 mew is a efficient dynamic menu for Wayland, an effective port of dmenu to Wayland.
+This fork adds support to read colors from an external file (eg: pywal templates).
 
 ## Building
 In order to build mew, ensure that you have the following dependencies:
